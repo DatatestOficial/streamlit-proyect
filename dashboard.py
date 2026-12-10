@@ -1087,7 +1087,7 @@ with col2:
 with col3:
     st.metric("Personas Pendientes de actualizar", f"{pendientes:,.0f}", f"{100 - pct_avance:.1f}%", delta_color="inverse")
 with col4:
-    st.metric("Personas actualizadas en la última semana",f"{actualizados_ultima_semana:,.0f}"if actualizados_ultima_semana else "0",f"{actualizados_ultima_semana_pct:.1f}%")
+    st.metric("Actualizados en la última semana",f"{actualizados_ultima_semana:,.0f}"if actualizados_ultima_semana else "0",f"{actualizados_ultima_semana_pct:.1f}%")
 
 kpis_pago = cargar_datos(f""" SELECT 
     SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Personas apoyadas"
