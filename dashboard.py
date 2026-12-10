@@ -1089,7 +1089,8 @@ with col3:
 with col4:
     st.metric("Actualizados en la última semana",f"{actualizados_ultima_semana:,.0f}"if actualizados_ultima_semana else "0",f"{actualizados_ultima_semana_pct:.1f}%")
 
-kpis_pago = cargar_datos(f""" SELECT 
+kpis_pago = cargar_datos(f""" 
+    SELECT 
     SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Personas apoyadas"
     ,SUM("Monto_pag_2026") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Monto apoyado"
     FROM geo_loc  {where}
@@ -1103,7 +1104,7 @@ col1_p ,col2_p = st.columns(2)
 with col1_p:
     st.metric("Personas actualizadas pagadas", f"{pagados:,.0f}", f"{pct_avance_pag:.1f}%")
 with col2_p:
-    st.metric("Monto de personas actualizadas pagadas", f"{monto:,.0f}", f"{pct_avance_pag:.1f}%")
+    st.metric("Monto de personas actualizadas pagadas", f"${monto:,.2f}", f"{pct_avance_pag:.1f}%")
 
 # # ═══════════════════════════════════════════════════════════════════════════════
 # # TABS PRINCIPALES
