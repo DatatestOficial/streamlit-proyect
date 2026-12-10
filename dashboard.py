@@ -1089,6 +1089,22 @@ with col3:
 with col4:
     st.metric("Personas actualizadas en la última semana",f"{actualizados_ultima_semana:,.0f}"if actualizados_ultima_semana else "0",f"{actualizados_ultima_semana_pct:.1f}%")
 
+kpis_pago = cargar_datos(f""" SELECT 
+    SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Personas apoyadas"
+    ,SUM("Monto_pag_2026") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Monto apoyado"
+    FROM geo_loc  {where}
+""",parametros).fillna(0).astype('float64').iloc[0]
+
+pagados, monto = kpis_pago
+pendientes = actualizados - pagados
+pct_avance_pag = pagados/actualizados*100 if actualizados > 0 else 0
+
+col1_p ,col2_p = st.columns(2)
+with col1_p:
+    st.metric("Personas actualizadas pagadas", f"{pagados:,.0f}", f"{pct_avance_pag:.1f}%")
+with col2_p:
+    st.metric("Monto de personas actualizadas pagadas", f"{monto:,.0f}", f"{pct_avance_pag:.1f}%")
+
 # # ═══════════════════════════════════════════════════════════════════════════════
 # # TABS PRINCIPALES
 # # ═══════════════════════════════════════════════════════════════════════════════
@@ -1153,6 +1169,8 @@ with tab_avance:
                     SUM("Personas") AS "Meta (personas)",
                     SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si') AS "Avance (personas)",
                     ROUND((100.0 * COALESCE(SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si'),0) / NULLIF(SUM("Personas"), 0))::numeric,2) AS "Porcentaje"
+                    ,SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Personas apoyadas"
+                    ,SUM("Monto_pag_2026") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Monto apoyado"
                 FROM geo_loc
                 {where_oref}
                 GROUP BY "Etiqueta", {columnas}
@@ -1166,6 +1184,8 @@ with tab_avance:
                     SUM("Personas") AS "Meta (personas)",
                     SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si') AS "Avance (personas)",
                     ROUND((100.0 * COALESCE(SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si'),0) / NULLIF(SUM("Personas"), 0))::numeric,2) AS "Porcentaje"
+                    ,SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Personas apoyadas"
+                    ,SUM("Monto_pag_2026") FILTER (WHERE "ACTUALIZADO" = 'Si' AND "Pagado"='Si') AS "Monto apoyado"
                 FROM geo_loc
                 {where_oref}
                 """
@@ -1188,6 +1208,8 @@ with tab_avance:
                 "Meta (personas)": st.column_config.NumberColumn(format="accounting", step=1),
                 "Avance (personas)": st.column_config.NumberColumn(format="accounting", step=1),
                 "Porcentaje": st.column_config.NumberColumn(format="%.1f%%", step=0.01),
+                "Personas apoyadas": st.column_config.NumberColumn(format="accounting", step=1),
+                "Monto apoyado": st.column_config.NumberColumn(format="accounting", step=1),
             }
             df_consultador = cargar_datos(query_consulta,parametros_oref)
             df_consultador_totales = cargar_datos(query_total,parametros_oref)
