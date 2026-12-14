@@ -1102,9 +1102,9 @@ pct_avance_pag = pagados/actualizados*100 if actualizados > 0 else 0
 
 col1_p ,col2_p = st.columns(2)
 with col1_p:
-    st.metric("Personas actualizadas pagadas", f"{pagados:,.0f}", f"{pct_avance_pag:.1f}%")
+    st.metric("Personas actualizadas apoyadas", f"{pagados:,.0f}", f"{pct_avance_pag:.1f}%")
 with col2_p:
-    st.metric("Monto de personas actualizadas pagadas", f"${monto:,.2f}", f"{pct_avance_pag:.1f}%")
+    st.metric("Monto pagado a personas actualizadas", f"${monto:,.2f}", f"{pct_avance_pag:.1f}%")
 
 # # ═══════════════════════════════════════════════════════════════════════════════
 # # TABS PRINCIPALES
