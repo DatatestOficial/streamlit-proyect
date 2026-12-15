@@ -1098,7 +1098,7 @@ kpis_pago = cargar_datos(f"""
 
 pagados, monto = kpis_pago
 pendientes = actualizados - pagados
-pct_avance_pag = pagados/actualizados*100 if actualizados > 0 else 0
+pct_avance_pag = pagados/meta*100 if meta > 0 else 0
 
 col1_p ,col2_p = st.columns(2)
 with col1_p:
