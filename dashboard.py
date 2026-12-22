@@ -1561,4 +1561,10 @@ with st.expander("Información Legal y de Privacidad"):
     © Todos los derechos reservados - Área de Actualización y Estadística.<br>
     """, unsafe_allow_html=True)
 
-    # print(cargar_datos("""SELECT column_name FROM information_schema.columns WHERE table_name = 'concentrado';"""))
+if st.button("Limpiar caché"):
+    # Borra la caché de datos (@st.cache_data)
+    st.cache_data.clear()
+    # Borra la caché de recursos como conexiones a BD o modelos (@st.cache_resource)
+    st.cache_resource.clear()
+    st.success("¡Caché limpiada!")
+    st.rerun()
