@@ -241,18 +241,26 @@ def add_header_row(
         cell.margin_right = Cm(0.02)
 
         tf = cell.text_frame
+        alignment = get_alignment(
+            column_alignments[c]
+        )
 
         for p in tf.paragraphs:
-            p.alignment = get_alignment(
-                column_alignments[c]
+            p.alignment = alignment
+            p.font.name = font_name
+            p.font.size = Pt(font_size)
+            p.font.bold = True
+            p.font.color.rgb = RGBColor(
+                *font_color
             )
 
-        p.font.name = font_name
-        p.font.size = Pt(font_size)
-        p.font.bold = True
-        p.font.color.rgb = RGBColor(
-            *font_color
-        )
+            for run in p.runs:
+                run.font.name = font_name
+                run.font.size = Pt(font_size)
+                run.font.bold = True
+                run.font.color.rgb = RGBColor(
+                    *font_color
+                )
 
         set_border(cell)
 
@@ -1791,20 +1799,22 @@ def descargar_presentacion_nacional():
     SELECT
         "NOM_REP" AS "Nombre OREF",
         SUM("Personas") AS "Meta",
-        SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si') AS "Avance",
-        ROUND((100.0 * COALESCE(SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si'),0)/ NULLIF(SUM("Personas"), 0))::numeric,2) AS "Porcentaje"
+        SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si') AS "Avance"
+        ,ROUND((100.0 * COALESCE(SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si'),0)/ NULLIF(SUM("Personas"), 0))::numeric,2) AS "Porcentaje"
+        ,SUM("Personas") - SUM("Personas") FILTER (WHERE "ACTUALIZADO" = 'Si') As "Pendientes"
     FROM concentrado
     GROUP BY "Nombre OREF"
     ORDER BY "Porcentaje" DESC;
     """
     resultado = cargar_datos(avance_nacional_oref)
     # El operador ** desempaqueta la suma en el diccionario
-    s1, s2 = resultado.iloc[:, 1:3].sum()
+    s1, s2, s3 = resultado.iloc[:, [1, 2, 4]].sum()
     totales = pd.DataFrame([{
         resultado.columns[0]: 'Total',resultado.columns[1]: s1,resultado.columns[2]: s2,
-        resultado.columns[3]: f"{pct_avance:.2f}"
+        resultado.columns[3]: f"{pct_avance:.2f}", resultado.columns[4]: s3
     }])
     resultado = pd.concat([resultado, totales], ignore_index=True)
+    print(resultado)
     n = len(resultado)
     n_t1 = (n + 1) // 2   # primera mitad (redondea hacia arriba)
     n_t2 = n // 2
@@ -1816,26 +1826,26 @@ def descargar_presentacion_nacional():
     add_table_body(
         slide_S1h2,
         resultado.head(n_t1),
-        left=Inches(0.5),
+        left=Inches(0.15),
         top=top_body,
-        width=Inches(6),
-        height=Inches(5),
+        width=Inches(6.3),
+        height=Inches(5.5),
         font_size=12,
-        column_widths=[30,20,20,20],
-        column_alignments=["left","right","right","right"],
-        row_height=0.55,
+        column_widths=[30,20,15,15,20],
+        column_alignments=["left","right","right","right","right"],
+        row_height=0.6,
     )
 
     add_header_row(
         slide=slide_S1h2,
-        left=Inches(0.5),
+        left=Inches(0.15),
         top=top_head,
-        width=Inches(6),
-        text=["OREF","Meta\n(Personas)","Avance\n(Personas)","Avance\n(%)"],
-        header_colors=["#10312B","#691C32","#235B4E","#235B4E"],
-        column_widths=[30,20,20,20],
-        column_alignments=["center","center","center","center"],
-        row_height=0.65,
+        width=Inches(6.3),
+        text=["OREF","Meta","Avance","Avance\n(%)","Pendientes"],
+        header_colors=["#10312B","#691C32","#235B4E","#235B4E","#691C32"],
+        column_widths=[30,20,15,15,20],
+        column_alignments=["center","center","center","center","center"],
+        row_height=0.7,
         font_size=14,
         font_color=(255,255,255)
     )
@@ -1843,26 +1853,26 @@ def descargar_presentacion_nacional():
     add_table_body(
         slide_S1h2,
         resultado.tail(n_t2),
-        left=Inches(7),
+        left=Inches(6.7),
         top=top_body,
-        height=Inches(5),
-        width=Inches(6),
+        height=Inches(5.5),
+        width=Inches(6.3),
         font_size=12,
-        column_widths=[30,20,20,20],
-        column_alignments=["left","right","right","right"],
-        row_height=0.55,
+        column_widths=[30,20,15,15,20],
+        column_alignments=["left","right","right","right","right"],
+        row_height=0.6,
     )
 
     add_header_row(
         slide=slide_S1h2,
-        left=Inches(7),
+        left=Inches(6.7),
         top=top_head,
-        width=Inches(6),
-        text=["OREF","Meta\n(Personas)","Avance\n(Personas)","Avance\n(%)"],
-        header_colors=["#10312B","#691C32","#235B4E","#235B4E"],
-        column_widths=[30,20,20,20],
-        column_alignments=["center","center","center","center"],
-        row_height=0.65,
+        width=Inches(6.3),
+        text=["OREF","Meta","Avance","Avance\n(%)","Pendientes"],
+        header_colors=["#10312B","#691C32","#235B4E","#235B4E","#691C32"],
+        column_widths=[30,20,15,15,20],
+        column_alignments=["center","center","center","center","center"],
+        row_height=0.7,
         font_size=14,
         font_color=(255,255,255)
     )
@@ -1928,9 +1938,9 @@ def descargar_presentacion_nacional():
     #     width=Inches(1.3),
     # )
 
-    sep_top = Inches(1.4)
+    sep_top = Inches(1.2)
     sep_x = Inches(4.4)
-    x, y, w, h = Inches(0.1), Inches(0.1)+sep_top, Inches(4.1), Inches(1.3)
+    x, y, w, h = Inches(0.2), Inches(0.1)+sep_top, Inches(4.1), Inches(1.3)
 
     categoria = "genero"
     df_categoria = cargar_datos(f"""SELECT "{categoria}", sum("Personas") AS "Personas" FROM concentrado WHERE "ACTUALIZADO"='Si' GROUP BY "{categoria}";""")
@@ -1989,7 +1999,7 @@ def descargar_presentacion_nacional():
         category_color=COLOR_TEXTO,
         value_color=COLOR_VALOR,
     )
-    x, y, w, h = Inches(0.1), Inches(0.2)+sep_top+h, Inches(4.1), Inches(1.6)
+    x, y, w, h = Inches(0.2), Inches(0.2)+sep_top+h, Inches(4.1), Inches(1.6)
 
     categoria = "ciclo"
     df_categoria = cargar_datos(f"""SELECT "{categoria}", sum("Personas") AS "Personas" FROM concentrado WHERE "ACTUALIZADO"='Si' GROUP BY "{categoria}";""")
@@ -2058,7 +2068,7 @@ def descargar_presentacion_nacional():
         left=x,
         top=y+h+Inches(0.1),
         width=w,
-        height=Inches(2.8),
+        height=Inches(3.1),
         title="Estrategia",
         body_size=tamaño_texto_cuerpo_tarjetas,
         title_size=tamaño_texto_titulo_tarjetas,
